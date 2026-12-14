@@ -1,58 +1,38 @@
-/*let slideIndex = 0;
-let slides, dots;
+// Preencha com o número real do escritório, só dígitos, com 55 e DDD (ex.: "5585XXXXXXXXX").
+// Enquanto estiver vazio, os botões levam à seção de contato.
+const WHATSAPP = "";
 
-function initSlides() {
-    slides = document.getElementsByClassName("testimonial");
-    dots = document.getElementsByClassName("dot");
-    showSlides();
+if (WHATSAPP) {
+  document.querySelectorAll(".js-wa").forEach((link) => {
+    const assunto = link.dataset.assunto;
+    const texto = assunto
+      ? `Olá! Vim pelo site e quero saber sobre: ${assunto}.`
+      : "Olá! Vim pelo site e gostaria de atendimento.";
+    link.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+    link.target = "_blank";
+    link.rel = "noopener";
+  });
 }
 
-function currentSlide(n) {
-    slideIndex = n - 1;
-    showSlides(true);
+document.getElementById("ano").textContent = new Date().getFullYear();
+
+const alvos = document.querySelectorAll(".revela");
+const flutuante = document.querySelector(".wa-fixo");
+
+if ("IntersectionObserver" in window) {
+  const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((entrada) => {
+      if (!entrada.isIntersecting) return;
+      entrada.target.classList.add("visivel");
+      observador.unobserve(entrada.target);
+    });
+  }, { threshold: 0.15 });
+  alvos.forEach((el) => observador.observe(el));
+
+  new IntersectionObserver(([hero]) => {
+    flutuante.classList.toggle("visivel", !hero.isIntersecting);
+  }, { threshold: 0.35 }).observe(document.querySelector(".hero"));
+} else {
+  alvos.forEach((el) => el.classList.add("visivel"));
+  flutuante.classList.add("visivel");
 }
-
-function showSlides(manual = false) {
-    let i;
-    for (i = 0; i < slides.length; i++) {
-        slides[i].classList.remove("active");
-    }
-    for (i = 0; i < dots.length; i++) {
-        dots[i].classList.remove("active");
-    }
-    slideIndex++;
-    if (slideIndex > slides.length) { slideIndex = 1 }
-    slides[slideIndex - 1].classList.add("active");
-    dots[slideIndex - 1].classList.add("active");
-    if (!manual) {
-        setTimeout(showSlides, 3000); // Muda o slide a cada 3 segundos
-    }
-}
-
-document.addEventListener("DOMContentLoaded", initSlides);*/
-
-function handleScrollAnimations() {
-  const leftElements = document.querySelectorAll('.lado-esquerdo');
-  const rightElements = document.querySelectorAll('.lado-direito');
-  const cardItems = document.querySelectorAll('.card-item'); // Seleciona os cards
-  
-  const animateElement = (element, animationClass) => {
-    const rect = element.getBoundingClientRect();
-    const isVisible = rect.top < window.innerHeight && rect.bottom >= 0;
-    
-    if (isVisible) {
-      element.classList.add(animationClass);
-      element.style.visibility = 'visible'; // Garante que o elemento fique visível
-    }
-  };
-
-  leftElements.forEach(el => animateElement(el, 'slide-in-left'));
-  rightElements.forEach(el => animateElement(el, 'slide-in-right'));
-  cardItems.forEach(el => animateElement(el, 'slide-in-card')); // Animação para card-item
-}
-
-// Executa na abertura da página
-handleScrollAnimations();
-
-// Continua verificando durante o scroll
-window.addEventListener('scroll', handleScrollAnimations);
